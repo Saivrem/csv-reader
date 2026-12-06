@@ -1,17 +1,17 @@
-package reader;
+package org.dustyroom.csvreader.reader;
 
-import exceptions.CsvReadingException;
-import exceptions.CsvReadingExceptionFactory;
-import exceptions.LineIsTooLongException;
-import helpers.Cause;
+import org.dustyroom.csvreader.exceptions.CsvReadingException;
+import org.dustyroom.csvreader.exceptions.CsvReadingExceptionFactory;
+import org.dustyroom.csvreader.exceptions.LineIsTooLongException;
+import org.dustyroom.csvreader.helpers.Cause;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import static helpers.Constants.CR;
-import static helpers.Constants.LF;
+import static org.dustyroom.csvreader.helpers.Constants.CR;
+import static org.dustyroom.csvreader.helpers.Constants.LF;
 
 public class CsvReader implements AutoCloseable {
 

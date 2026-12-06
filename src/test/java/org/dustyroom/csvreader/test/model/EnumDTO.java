@@ -1,19 +1,20 @@
-package model;
+package org.dustyroom.csvreader.test.model;
 
-import annotation.CsvMapping;
-import annotation.CsvRow;
+
+import org.dustyroom.csvreader.annotation.CsvMapping;
+import org.dustyroom.csvreader.annotation.CsvRow;
 
 import java.util.Objects;
 
 @CsvRow
-public class OrdinalDTO {
-    @CsvMapping(ordinal = 0)
+public class EnumDTO {
+    @CsvMapping(name = "id")
     private int id;
-    @CsvMapping(ordinal = 1)
+    @CsvMapping(name = "name")
     private String name;
-    @CsvMapping(ordinal = 2)
-    private String sex;
-    @CsvMapping(ordinal = 3)
+    @CsvMapping(name = "sex")
+    private Sex sex;
+    @CsvMapping(name = "age")
     private int age;
 
     public int getId() {
@@ -32,11 +33,11 @@ public class OrdinalDTO {
         this.name = name;
     }
 
-    public String getSex() {
+    public Sex getSex() {
         return sex;
     }
 
-    public void setSex(String sex) {
+    public void setSex(Sex sex) {
         this.sex = sex;
     }
 
@@ -50,7 +51,7 @@ public class OrdinalDTO {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof OrdinalDTO that)) return false;
+        if (!(o instanceof EnumDTO that)) return false;
         return getId() == that.getId() && getAge() == that.getAge() && Objects.equals(getName(), that.getName()) && Objects.equals(getSex(), that.getSex());
     }
 

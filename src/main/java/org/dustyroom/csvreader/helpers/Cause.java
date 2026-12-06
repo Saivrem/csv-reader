@@ -1,4 +1,4 @@
-package helpers;
+package org.dustyroom.csvreader.helpers;
 
 /**
  * Error causes

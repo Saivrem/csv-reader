@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.event.pull_request.number || github.ref }}
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -28,8 +28,15 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Run tests
-        run: ./gradlew clean test --no-daemon
+      - name: Test and build
+        run: ./gradlew clean test build --no-daemon
+
+      - name: Upload library
+        uses: actions/upload-artifact@v7
+        with:
+          name: csv-reader
+          path: build/libs/csv-reader-*.jar
+          if-no-files-found: error
 
       - name: Upload test reports
         if: ${{ !cancelled() }}
@@ -40,3 +47,34 @@ jobs:
             build/reports/tests/test/
             build/test-results/test/
           if-no-files-found: ignore
+
+  release:
+    name: Publish release
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: csv-reader
+          path: dist
+
+      - name: Publish versioned JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jars=(dist/csv-reader-*.jar)
+          [[ ${#jars[@]} == 1 && -f ${jars[0]} ]]
+          name=${jars[0]##*/}
+          [[ $name =~ ^csv-reader-([0-9]+[.][0-9]+[.][0-9]+)[.]jar$ ]]
+          tag=v${BASH_REMATCH[1]}
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          gh release create "$tag" "${jars[0]}" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$tag" --generate-notes

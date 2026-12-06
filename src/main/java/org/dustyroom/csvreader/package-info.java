@@ -1,4 +1,4 @@
 /**
  * Root package for code sources
  */
-package main.java;
+package org.dustyroom.csvreader;

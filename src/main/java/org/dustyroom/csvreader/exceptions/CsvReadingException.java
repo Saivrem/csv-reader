@@ -1,6 +1,6 @@
-package exceptions;
+package org.dustyroom.csvreader.exceptions;
 
-import reader.ExceptionLog;
+import org.dustyroom.csvreader.reader.ExceptionLog;
 
 public abstract class CsvReadingException extends Exception {
 

@@ -1,9 +1,11 @@
+package org.dustyroom.csvreader.test;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import exceptions.CsvReadingException;
+import org.dustyroom.csvreader.exceptions.CsvReadingException;
 import org.junit.jupiter.api.Assertions;
-import reader.CsvReader;
-import reader.ObjectCsvReader;
+import org.dustyroom.csvreader.reader.CsvReader;
+import org.dustyroom.csvreader.reader.ObjectCsvReader;
 
 import java.io.FileInputStream;
 import java.io.IOException;

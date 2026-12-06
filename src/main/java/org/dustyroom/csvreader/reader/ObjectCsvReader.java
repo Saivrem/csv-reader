@@ -1,8 +1,8 @@
-package reader;
+package org.dustyroom.csvreader.reader;
 
-import annotation.CsvMapping;
-import annotation.CsvRow;
-import exceptions.CsvReadingException;
+import org.dustyroom.csvreader.annotation.CsvMapping;
+import org.dustyroom.csvreader.annotation.CsvRow;
+import org.dustyroom.csvreader.exceptions.CsvReadingException;
 
 import java.io.IOException;
 import java.io.InputStream;

@@ -1,9 +1,9 @@
 plugins {
     id 'java'
 }
-group = 'in.ua.icetools'
-version = '1.9.2'
-description = 'csvReaderLib'
+group = 'org.dustyroom'
+version = '2.0.0'
+description = 'CSV row reader and object mapper'
 
 dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.14.1'

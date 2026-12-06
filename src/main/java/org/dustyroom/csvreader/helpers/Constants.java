@@ -1,4 +1,4 @@
-package helpers;
+package org.dustyroom.csvreader.helpers;
 
 public class Constants {
     public final static Character CR = '\r';
