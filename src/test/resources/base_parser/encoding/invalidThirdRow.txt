@@ -1,0 +1,3 @@
+invalidThirdLf,UTF-8
+invalidThirdCrlf,UTF-8
+incompleteThird,UTF-16LE

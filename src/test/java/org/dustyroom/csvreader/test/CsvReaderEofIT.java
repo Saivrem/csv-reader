@@ -5,6 +5,11 @@ import org.junit.jupiter.api.Test;
 public class CsvReaderEofIT extends BaseIT {
 
     @Test
+    public void shouldPreserveEmptyFieldBeforeFinalCr() {
+        loadAndAssertDirectReads("base_parser/eof/finalCrExpected.json", "base_parser/eof/finalCrInput.csv");
+    }
+
+    @Test
     public void shouldRecognizeEmptyInput() {
         loadAndAssertMultiline("base_parser/eof/emptyExpected.json", "base_parser/eof/emptyInput.csv");
         loadAndAssertDirectReads("base_parser/eof/emptyExpected.json", "base_parser/eof/emptyInput.csv");

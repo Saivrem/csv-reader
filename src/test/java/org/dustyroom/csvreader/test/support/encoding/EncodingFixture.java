@@ -5,6 +5,7 @@ import org.dustyroom.csvreader.reader.CsvReader;
 import org.dustyroom.csvreader.test.BaseIT;
 import org.junit.jupiter.api.Assertions;
 
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.List;
@@ -23,6 +24,18 @@ public class EncodingFixture extends BaseIT {
     protected void loadAndAssertInvalid(String input, String encoding) throws IOException {
         try (CsvReader reader = open(input, encoding)) {
             Assertions.assertThrows(IOException.class, () -> readAllRows(reader));
+        }
+    }
+
+    protected void loadAndAssertRowsBeforeError(String input, String encoding) throws IOException, CsvReadingException {
+        List<List<String>> expected = loadListOfExpectedResults(DIRECTORY + "completeRows.json");
+        try (FileInputStream stream = new FileInputStream(resolvePath(DIRECTORY + input + ".csv"));
+             CsvReader reader = new CsvReader(stream, Charset.forName(encoding), ',', '"', null)) {
+            for (List<String> row : expected) {
+                Assertions.assertTrue(reader.hasNext());
+                Assertions.assertEquals(row, reader.readRow());
+            }
+            Assertions.assertThrows(IOException.class, reader::readRow);
         }
     }
 

@@ -5,11 +5,8 @@ import org.dustyroom.csvreader.exceptions.CsvReadingExceptionFactory;
 import org.dustyroom.csvreader.exceptions.LineIsTooLongException;
 import org.dustyroom.csvreader.helpers.Cause;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -22,7 +19,7 @@ public class CsvReader implements AutoCloseable {
 
     private final CsvReadingExceptionFactory EXCEPTION_FACTORY = CsvReadingExceptionFactory.getInstance();
     private final InputStream input;
-    private final Reader decodedInput;
+    private final DecodedInput decodedInput;
     private boolean skipInitialBom;
     private final Character DELIMITER;
     private final Character ESCAPE;
@@ -56,7 +53,7 @@ public class CsvReader implements AutoCloseable {
      */
     public CsvReader(InputStream input, Charset charset, Character delimiter, Character enclosure, Character escape) {
         this.input = input;
-        this.decodedInput = charset == null ? null : new BufferedReader(new InputStreamReader(input, charset.newDecoder()));
+        this.decodedInput = charset == null ? null : new DecodedInput(input, charset);
         // The UTF-16 decoder itself consumes its byte-order mark.
         this.skipInitialBom = StandardCharsets.UTF_8.equals(charset)
                 || StandardCharsets.UTF_16LE.equals(charset) || StandardCharsets.UTF_16BE.equals(charset);
@@ -97,24 +94,18 @@ public class CsvReader implements AutoCloseable {
         currentCharacter = bufferedCharacter;
         bufferedCharacter = null;
 
-        while (true) {
+        while (!atUnenclosedCrlf()) {
             int read = readCharacter();
             isEOF = read == -1;
 
             nextCharacter = isEOF ? null : (char) read;
 
-            if (notEnclosedCRLF()) {
-                // Saves next char that is already read into buffer so it won't be nullified in next iteration
-                bufferedCharacter = nextCharacter;
-                break;
-            }
-
             if (isCR(currentCharacter)) {
                 // CR Symbol is skipped if not in enclosed field
-                charStep();
                 if (isEOF) {
                     break;
                 }
+                charStep();
                 continue;
             }
 
@@ -156,7 +147,7 @@ public class CsvReader implements AutoCloseable {
         return row;
     }
 
-    private boolean notEnclosedCRLF() {
+    private boolean atUnenclosedCrlf() {
         return isCR(previousCharacter) && isLF(currentCharacter) && !enclosedField;
     }
 
@@ -293,10 +284,6 @@ public class CsvReader implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
-        if (decodedInput == null) {
-            input.close();
-        } else {
-            decodedInput.close();
-        }
+        input.close();
     }
 }

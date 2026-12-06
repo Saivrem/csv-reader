@@ -23,6 +23,12 @@ public class CsvReaderEncodingIT extends EncodingFixture {
         loadAndAssertInvalid(input, encoding);
     }
 
+    @ParameterizedTest(name = "{0}")
+    @CsvFileSource(resources = "/base_parser/encoding/invalidThirdRow.txt")
+    void shouldReturnCompleteRowsBeforeDecodingError(String input, String encoding) throws IOException, CsvReadingException {
+        loadAndAssertRowsBeforeError(input, encoding);
+    }
+
     @Test
     void shouldKeepByteValuesWithoutCharset() {
         loadAndAssertMultiline("base_parser/encoding/legacy.json", "base_parser/encoding/legacy.csv");
