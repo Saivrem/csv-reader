@@ -16,6 +16,7 @@ final class DecodedInput {
     private final CharBuffer characters = CharBuffer.allocate(8192);
 
     private CoderResult result = CoderResult.UNDERFLOW;
+    private IOException sourceFailure;
     private boolean endOfInput;
     private boolean flushing;
     private boolean finished;
@@ -37,7 +38,15 @@ final class DecodedInput {
             }
 
             if (!endOfInput && result.isUnderflow()) {
-                refillBytes();
+                if (sourceFailure != null) {
+                    throw sourceFailure;
+                }
+                try {
+                    refillBytes();
+                } catch (IOException e) {
+                    sourceFailure = e;
+                    throw e;
+                }
             }
 
             characters.clear();

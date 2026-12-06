@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public class EncodingFixture extends BaseIT {
@@ -27,8 +28,8 @@ public class EncodingFixture extends BaseIT {
         }
     }
 
-    protected void loadAndAssertRowsBeforeError(String input, String encoding) throws IOException, CsvReadingException {
-        List<List<String>> expected = loadListOfExpectedResults(DIRECTORY + "completeRows.json");
+    protected void loadAndAssertRowsBeforeError(String input, String encoding, String result) throws IOException, CsvReadingException {
+        List<List<String>> expected = loadListOfExpectedResults(DIRECTORY + result + ".json");
         try (FileInputStream stream = new FileInputStream(resolvePath(DIRECTORY + input + ".csv"));
              CsvReader reader = new CsvReader(stream, Charset.forName(encoding), ',', '"', null)) {
             for (List<String> row : expected) {
@@ -36,6 +37,15 @@ public class EncodingFixture extends BaseIT {
                 Assertions.assertEquals(row, reader.readRow());
             }
             Assertions.assertThrows(IOException.class, reader::readRow);
+        }
+    }
+
+    protected void loadAndAssertSourceFailure(String input) throws IOException {
+        try (FailOnceInputStream stream = new FailOnceInputStream(resolvePath(DIRECTORY + input + ".csv"));
+             CsvReader reader = new CsvReader(stream, StandardCharsets.UTF_8, ',', '"', null)) {
+            IOException failure = Assertions.assertThrows(IOException.class, reader::hasNext);
+            Assertions.assertSame(failure, Assertions.assertThrows(IOException.class, reader::readRow));
+            Assertions.assertSame(failure, Assertions.assertThrows(IOException.class, reader::hasNext));
         }
     }
 

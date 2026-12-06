@@ -1,3 +1,4 @@
-invalidThirdLf,UTF-8
-invalidThirdCrlf,UTF-8
-incompleteThird,UTF-16LE
+invalidThirdLf,UTF-8,completeRows
+invalidThirdCrlf,UTF-8,completeRows
+incompleteThird,UTF-16LE,completeRows
+blankLfBeforeError,UTF-8,blankSecondRow

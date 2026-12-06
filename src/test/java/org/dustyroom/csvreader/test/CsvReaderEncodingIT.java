@@ -25,8 +25,13 @@ public class CsvReaderEncodingIT extends EncodingFixture {
 
     @ParameterizedTest(name = "{0}")
     @CsvFileSource(resources = "/base_parser/encoding/invalidThirdRow.txt")
-    void shouldReturnCompleteRowsBeforeDecodingError(String input, String encoding) throws IOException, CsvReadingException {
-        loadAndAssertRowsBeforeError(input, encoding);
+    void shouldReturnCompleteRowsBeforeDecodingError(String input, String encoding, String expected) throws IOException, CsvReadingException {
+        loadAndAssertRowsBeforeError(input, encoding, expected);
+    }
+
+    @Test
+    void shouldKeepReportingSourceReadFailure() throws IOException {
+        loadAndAssertSourceFailure("utf8");
     }
 
     @Test

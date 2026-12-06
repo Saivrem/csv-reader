@@ -94,7 +94,7 @@ public class CsvReader implements AutoCloseable {
         currentCharacter = bufferedCharacter;
         bufferedCharacter = null;
 
-        while (!atUnenclosedCrlf()) {
+        while (enclosedField || !isLF(currentCharacter)) {
             int read = readCharacter();
             isEOF = read == -1;
 
@@ -145,10 +145,6 @@ public class CsvReader implements AutoCloseable {
         }
 
         return row;
-    }
-
-    private boolean atUnenclosedCrlf() {
-        return isCR(previousCharacter) && isLF(currentCharacter) && !enclosedField;
     }
 
     private boolean isCR(Character character) {

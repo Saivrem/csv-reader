@@ -27,7 +27,9 @@ try (CsvReader reader = new CsvReader(
 - Both readers accept an optional `Charset` immediately after the input stream.
   Without it, each byte maps directly to U+0000–U+00FF. With it, malformed or
   unmappable input throws `IOException`, including an incomplete sequence at EOF.
-  Complete rows preceding a decoding error can be read before the error is reported.
+  Complete rows, including empty lines, can be read before a later decoding error.
+  If the underlying stream throws an `IOException` during decoded reading, subsequent
+  read attempts on that reader throw the same exception.
   No charset is guessed. UTF-8 and UTF-16 skip one leading BOM. For `UTF_16`,
   the BOM selects byte order (big-endian by default). For `UTF_16LE` or
   `UTF_16BE`, the selected byte order is used.
