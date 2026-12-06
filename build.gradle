@@ -2,13 +2,14 @@ plugins {
     id 'java'
 }
 group = 'org.dustyroom'
-version = '2.0.0'
+version = '2.1.0'
 description = 'CSV row reader and object mapper'
 
 dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.14.1'
 
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.9.2'
     testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.9.2'
 }
 

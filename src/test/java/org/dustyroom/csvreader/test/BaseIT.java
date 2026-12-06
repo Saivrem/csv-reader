@@ -9,6 +9,7 @@ import org.dustyroom.csvreader.reader.ObjectCsvReader;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -82,9 +83,15 @@ public class BaseIT {
 
     protected <T> void loadAndAssertMultipleMappings(String expectedPath, String actualPath,
                                                     Class<T> typeReference, boolean firstLineHeader) {
+        loadAndAssertMultipleMappings(expectedPath, actualPath, typeReference, firstLineHeader, null);
+    }
+
+    protected <T> void loadAndAssertMultipleMappings(String expectedPath, String actualPath,
+                                                     Class<T> typeReference, boolean firstLineHeader, Charset charset) {
         List<T> actual = new ArrayList<>();
         try (FileInputStream expectedStream = new FileInputStream(resolvePath(expectedPath));
-             ObjectCsvReader<T> reader = new ObjectCsvReader<>(new FileInputStream(resolvePath(actualPath)),
+             FileInputStream input = new FileInputStream(resolvePath(actualPath));
+             ObjectCsvReader<T> reader = new ObjectCsvReader<>(input, charset,
                      DELIMITER, ENCLOSURE, ESCAPE, firstLineHeader, typeReference)) {
             List<T> expected = objectMapper.readValue(expectedStream,
                     objectMapper.getTypeFactory().constructCollectionType(List.class, typeReference));
@@ -120,7 +127,7 @@ public class BaseIT {
         return null;
     }
 
-    private List<List<String>> readAllRows(CsvReader reader) throws IOException, CsvReadingException {
+    protected List<List<String>> readAllRows(CsvReader reader) throws IOException, CsvReadingException {
         List<List<String>> rows = new ArrayList<>();
         while (reader.hasNext()) {
             Assertions.assertTrue(reader.hasNext());
@@ -149,7 +156,7 @@ public class BaseIT {
         return null;
     }
 
-    private List<List<String>> loadListOfExpectedResults(String resource) {
+    protected List<List<String>> loadListOfExpectedResults(String resource) {
         try {
             return objectMapper.readValue(new FileInputStream(resolvePath(resource)), new TypeReference<>() {
             });
@@ -159,7 +166,7 @@ public class BaseIT {
         return null;
     }
 
-    private String resolvePath(String relative) {
+    protected String resolvePath(String relative) {
         return "src/test/resources/" + relative;
     }
 }

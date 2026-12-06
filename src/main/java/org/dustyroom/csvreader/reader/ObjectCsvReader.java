@@ -10,6 +10,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.nio.charset.Charset;
 import java.util.*;
 
 public class ObjectCsvReader<T> extends CsvReader {
@@ -18,16 +19,16 @@ public class ObjectCsvReader<T> extends CsvReader {
     private List<String> header;
     private final boolean firstRowIsHeader;
 
-    /**
-     * Constructor
-     *
-     * @param READER    InputStream object of text to read
-     * @param delimiter delimiting character
-     * @param enclosure text enclosure, could be null
-     * @param escape    escape char, could be null
-     */
-    public ObjectCsvReader(InputStream READER, Character delimiter, Character enclosure, Character escape, boolean firstRowHeader, Class<T> tClass) throws CsvReadingException, IOException {
-        super(READER, delimiter, enclosure, escape);
+    /** Maps rows using the byte-wise input contract of CsvReader. */
+    public ObjectCsvReader(InputStream input, Character delimiter, Character enclosure, Character escape,
+                           boolean firstRowHeader, Class<T> tClass) throws CsvReadingException, IOException {
+        this(input, null, delimiter, enclosure, escape, firstRowHeader, tClass);
+    }
+
+    /** Uses the supplied charset for both the optional header and the data rows. */
+    public ObjectCsvReader(InputStream input, Charset charset, Character delimiter, Character enclosure, Character escape,
+                           boolean firstRowHeader, Class<T> tClass) throws CsvReadingException, IOException {
+        super(input, charset, delimiter, enclosure, escape);
         this.firstRowIsHeader = firstRowHeader;
         if (firstRowHeader) {
             this.header = readRow();

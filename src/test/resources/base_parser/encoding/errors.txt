@@ -1,0 +1,4 @@
+broken,UTF-8
+shortUtf8,UTF-8
+shortUtf16,UTF-16BE
+legacy,US-ASCII

@@ -1,0 +1,9 @@
+utf8,UTF-8,rows
+utf8Bom,UTF-8,rows
+utf16Le,UTF-16,rows
+utf16Le,UTF-16LE,rows
+utf16Be,UTF-16BE,rows
+utf16Default,UTF-16,rows
+bomOnly,UTF-8,empty
+doubleBom,UTF-16,doubleBom
+escape,UTF-8,escape

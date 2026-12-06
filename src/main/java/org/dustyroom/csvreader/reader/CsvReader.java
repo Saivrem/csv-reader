@@ -5,8 +5,13 @@ import org.dustyroom.csvreader.exceptions.CsvReadingExceptionFactory;
 import org.dustyroom.csvreader.exceptions.LineIsTooLongException;
 import org.dustyroom.csvreader.helpers.Cause;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +21,9 @@ import static org.dustyroom.csvreader.helpers.Constants.LF;
 public class CsvReader implements AutoCloseable {
 
     private final CsvReadingExceptionFactory EXCEPTION_FACTORY = CsvReadingExceptionFactory.getInstance();
-    private final InputStream READER;
+    private final InputStream input;
+    private final Reader decodedInput;
+    private boolean skipInitialBom;
     private final Character DELIMITER;
     private final Character ESCAPE;
     private final Character ENCLOSURE;
@@ -38,20 +45,44 @@ public class CsvReader implements AutoCloseable {
     private boolean escapeActive = false;
     private boolean isEOF = false;
 
+    /** Reads each input byte as a character with the same numeric value. */
+    public CsvReader(InputStream input, Character delimiter, Character enclosure, Character escape) {
+        this(input, null, delimiter, enclosure, escape);
+    }
+
     /**
-     * Constructor
-     *
-     * @param READER    InputStream object of text to read
-     * @param delimiter delimiting character
-     * @param enclosure text enclosure, could be null
-     * @param escape    escape char, could be null
+     * Reads CSV using the supplied charset. A null charset selects byte-wise reading.
+     * Malformed and unmappable input raises an IOException during reading.
      */
-    public CsvReader(InputStream READER, Character delimiter, Character enclosure, Character escape) {
+    public CsvReader(InputStream input, Charset charset, Character delimiter, Character enclosure, Character escape) {
+        this.input = input;
+        this.decodedInput = charset == null ? null : new BufferedReader(new InputStreamReader(input, charset.newDecoder()));
+        // The UTF-16 decoder itself consumes its byte-order mark.
+        this.skipInitialBom = StandardCharsets.UTF_8.equals(charset)
+                || StandardCharsets.UTF_16LE.equals(charset) || StandardCharsets.UTF_16BE.equals(charset);
         this.DELIMITER = delimiter;
-        this.READER = READER;
         this.ENCLOSURE = enclosure;
         this.ESCAPE = escape;
-        this.SAME_ENC_ESC = enclosure == escape;
+        this.SAME_ENC_ESC = matches(enclosure, escape);
+    }
+
+    private int readCharacter() throws IOException {
+        if (decodedInput == null) {
+            return input.read();
+        }
+
+        int value = decodedInput.read();
+        if (skipInitialBom) {
+            skipInitialBom = false;
+            if (value == 0xFEFF) {
+                return decodedInput.read();
+            }
+        }
+        return value;
+    }
+
+    private static boolean matches(Character character, Character symbol) {
+        return symbol != null && symbol.equals(character);
     }
 
     public List<String> readRow() throws CsvReadingException, IOException {
@@ -67,10 +98,10 @@ public class CsvReader implements AutoCloseable {
         bufferedCharacter = null;
 
         while (true) {
-            int read = READER.read();
+            int read = readCharacter();
             isEOF = read == -1;
 
-            nextCharacter = (char) read;
+            nextCharacter = isEOF ? null : (char) read;
 
             if (notEnclosedCRLF()) {
                 // Saves next char that is already read into buffer so it won't be nullified in next iteration
@@ -81,6 +112,9 @@ public class CsvReader implements AutoCloseable {
             if (isCR(currentCharacter)) {
                 // CR Symbol is skipped if not in enclosed field
                 charStep();
+                if (isEOF) {
+                    break;
+                }
                 continue;
             }
 
@@ -91,10 +125,10 @@ public class CsvReader implements AutoCloseable {
             if (isLF(currentCharacter) || isEOF) {
 
                 // State change in case it is internal LF
-                if (previousCharacter == ENCLOSURE && isLF(currentCharacter)) {
+                if (matches(previousCharacter, ENCLOSURE) && isLF(currentCharacter)) {
                     enclosedField = false;
                 }
-                if (currentCharacter == ENCLOSURE && enclosedField) {
+                if (matches(currentCharacter, ENCLOSURE) && enclosedField) {
                     enclosedField = false;
                 }
 
@@ -103,13 +137,13 @@ public class CsvReader implements AutoCloseable {
             }
         }
 
-        if (!isEOF && enclosedField && currentCharacter != ENCLOSURE) {
+        if (!isEOF && enclosedField && !matches(currentCharacter, ENCLOSURE)) {
             cell.append(currentCharacter);
             charStep();
             readRow();
         }
 
-        if (previousCharacter == DELIMITER || !cell.isEmpty()) {
+        if (matches(previousCharacter, DELIMITER) || !cell.isEmpty()) {
             appendCell();
         }
 
@@ -127,19 +161,19 @@ public class CsvReader implements AutoCloseable {
     }
 
     private boolean isCR(Character character) {
-        return CR == character;
+        return CR.equals(character);
     }
 
     private boolean isLF(Character character) {
-        return LF == character;
+        return LF.equals(character);
     }
 
     private void routeCurrentChar() throws CsvReadingException {
-        if (currentCharacter == DELIMITER) {
+        if (matches(currentCharacter, DELIMITER)) {
             processDelimiter();
-        } else if (currentCharacter == ENCLOSURE) {
+        } else if (matches(currentCharacter, ENCLOSURE)) {
             processEnclosureSymbol();
-        } else if (currentCharacter == ESCAPE) {
+        } else if (matches(currentCharacter, ESCAPE)) {
             processEscapeSymbol();
         } else {
             cell.append(currentCharacter);
@@ -161,7 +195,7 @@ public class CsvReader implements AutoCloseable {
             }
             if (escapeActive) {
                 processEscapeSymbol();
-            } else if (nextCharacter == DELIMITER || nextCharacter == LF || nextCharacter == CR) {
+            } else if (matches(nextCharacter, DELIMITER) || isLF(nextCharacter) || isCR(nextCharacter)) {
                 enclosedField = false;
             } else if (isEOF) {
                 appendCell();
@@ -169,7 +203,7 @@ public class CsvReader implements AutoCloseable {
                 throw EXCEPTION_FACTORY.getException(Cause.ENCLOSURE, getLog());
             }
         } else {
-            if (previousCharacter == null || previousCharacter == DELIMITER) {
+            if (previousCharacter == null || matches(previousCharacter, DELIMITER)) {
                 enclosedField = true;
             } else {
                 throw EXCEPTION_FACTORY.getException(Cause.ENCLOSURE, getLog());
@@ -178,9 +212,9 @@ public class CsvReader implements AutoCloseable {
     }
 
     private void processEscapeSymbol() {
-        if (!escapeActive && (nextCharacter == ESCAPE || nextCharacter == ENCLOSURE)) {
+        if (!escapeActive && (matches(nextCharacter, ESCAPE) || matches(nextCharacter, ENCLOSURE))) {
             escapeActive = true;
-        } else if (previousCharacter == ESCAPE && escapeActive) {
+        } else if (matches(previousCharacter, ESCAPE) && escapeActive) {
             escapeActive = false;
             cell.append(currentCharacter);
         }
@@ -205,7 +239,7 @@ public class CsvReader implements AutoCloseable {
     }
 
     private boolean checkEscape() {
-        return escapeActive = (nextCharacter == ESCAPE && currentCharacter == ESCAPE);
+        return escapeActive = (matches(nextCharacter, ESCAPE) && matches(currentCharacter, ESCAPE));
     }
 
     private void charStep() {
@@ -248,7 +282,7 @@ public class CsvReader implements AutoCloseable {
             return true;
         }
 
-        int read = READER.read();
+        int read = readCharacter();
         if (read == -1) {
             isEOF = true;
             return false;
@@ -259,6 +293,10 @@ public class CsvReader implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
-        READER.close();
+        if (decodedInput == null) {
+            input.close();
+        } else {
+            decodedInput.close();
+        }
     }
 }
