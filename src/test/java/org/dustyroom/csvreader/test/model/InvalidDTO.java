@@ -1,7 +1,7 @@
-package model;
+package org.dustyroom.csvreader.test.model;
 
-import annotation.CsvMapping;
-import annotation.CsvRow;
+import org.dustyroom.csvreader.annotation.CsvMapping;
+import org.dustyroom.csvreader.annotation.CsvRow;
 
 import java.util.Objects;
 

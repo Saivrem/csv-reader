@@ -1,7 +1,7 @@
-package exceptions;
+package org.dustyroom.csvreader.exceptions;
 
-import helpers.Cause;
-import reader.ExceptionLog;
+import org.dustyroom.csvreader.helpers.Cause;
+import org.dustyroom.csvreader.reader.ExceptionLog;
 
 public class CsvReadingExceptionFactory {
 

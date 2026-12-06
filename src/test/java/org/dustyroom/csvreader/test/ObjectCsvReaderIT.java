@@ -1,7 +1,9 @@
-import model.EnumDTO;
-import model.InvalidDTO;
-import model.NameDTO;
-import model.OrdinalDTO;
+package org.dustyroom.csvreader.test;
+
+import org.dustyroom.csvreader.test.model.EnumDTO;
+import org.dustyroom.csvreader.test.model.InvalidDTO;
+import org.dustyroom.csvreader.test.model.NameDTO;
+import org.dustyroom.csvreader.test.model.OrdinalDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

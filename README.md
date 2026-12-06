@@ -1,10 +1,17 @@
-# csvReader
+# csv-reader
 
-Version **1.9.2**. Read CSV rows as `List<String>` or optionally map them to Java objects.
+Version **2.0.0**. Read CSV rows as `List<String>` or optionally map them to Java objects.
+
+From 1.x, update the Gradle group to `org.dustyroom`, the artifact name to `csv-reader`, and prefix library imports with `org.dustyroom.csvreader.`. Recompile consumers against 2.0.0.
 
 ## Read rows
 
 ```java
+import org.dustyroom.csvreader.reader.CsvReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
 try (CsvReader reader = new CsvReader(
         Files.newInputStream(Path.of("input.csv")), ',', '"', '\\')) {
     while (reader.hasNext()) {
@@ -33,6 +40,10 @@ id,name,status,tags
 ```
 
 ```java
+import org.dustyroom.csvreader.annotation.CsvMapping;
+import org.dustyroom.csvreader.annotation.CsvRow;
+import java.util.List;
+
 @CsvRow
 public class Person {
     public enum Status { ACTIVE, INACTIVE }
@@ -52,6 +63,10 @@ public class Person {
 ```
 
 ```java
+import org.dustyroom.csvreader.reader.ObjectCsvReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 try (ObjectCsvReader<Person> reader = new ObjectCsvReader<>(
         Files.newInputStream(Path.of("people.csv")),
         ',', '"', '\\', true, Person.class)) {
@@ -75,10 +90,6 @@ try (ObjectCsvReader<Person> reader = new ObjectCsvReader<>(
   `separator` defaults to `;` and follows `String.split` regex rules.
 - Mapping and conversion errors are runtime exceptions.
 
-Imports: `reader.CsvReader`, `reader.ObjectCsvReader`, `annotation.CsvRow`,
-`annotation.CsvMapping`, `exceptions.CsvReadingException`, plus the standard
-`java.io`, `java.nio.file` and `java.util` types used above.
-
 ## Build
 
 JDK 17:
@@ -87,7 +98,9 @@ JDK 17:
 ./gradlew clean test build
 ```
 
-JAR: `build/libs/`.
+JAR: `build/libs/csv-reader-2.0.0.jar`.
+
+After a successful build on `master`, GitHub Actions publishes the versioned JAR under the matching `vX.Y.Z` tag. Download it from [GitHub Releases](https://github.com/Saivrem/csv-reader/releases).
 
 ## License
 

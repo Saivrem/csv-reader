@@ -1,4 +1,4 @@
-package reader;
+package org.dustyroom.csvreader.reader;
 
 import java.util.List;
 
